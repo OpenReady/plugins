@@ -1,0 +1,12 @@
+[sources.feeds]
+name = "網站文章"
+channel = "網站"
+kind = "facts"
+run = "today"
+
+[scenes."網站有新文章"]
+every = 30
+source = "feeds"
+# The link is a group, so that two articles with one title are two things. An article without a link counts too.
+match = '\| page: (\S+)|$'
+tell = "{count} 篇新文章：{items}"

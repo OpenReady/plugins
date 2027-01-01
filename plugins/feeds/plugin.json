@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0",
+  "method": "https://www.rssboard.org/rss-specification",
+  "icon": "M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8M6 17.5a.5 .5 0 1 0 .1 0Z",
+  "group": "other",
+  "sends": [],
+  "needs": "1.0.0",
+  "entries": [
+    {
+      "id": "site",
+      "name": {
+        "zh-TW": "網站有新文章",
+        "en": "New articles on sites"
+      },
+      "about": {
+        "zh-TW": "有 RSS 或 Atom 的網站",
+        "en": "Sites with RSS or Atom"
+      },
+      "lead": {
+        "zh-TW": "網站有新文章時告訴你。",
+        "en": "Tells you when a site has a new article."
+      },
+      "reads": {
+        "zh-TW": "文章的標題和連結，給你的 AI 整理",
+        "en": "Article titles and links, for your AI"
+      },
+      "hosts": [
+        "@url"
+      ],
+      "fields": [
+        {
+          "key": "url",
+          "kind": "url",
+          "secret": false,
+          "label": {
+            "zh-TW": "網站的網址",
+            "en": "Site address"
+          },
+          "hint": {
+            "zh-TW": "貼在這裡",
+            "en": "Paste it here"
+          },
+          "where": [
+            {
+              "zh-TW": "打開想追蹤的網站。",
+              "en": "Open the site that you want to follow."
+            },
+            {
+              "zh-TW": "複製它的網址，或 RSS 訂閱網址。",
+              "en": "Copy its address, or its RSS feed address."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

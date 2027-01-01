@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Print the new articles of the sites. The addresses come on stdin."""
+
+import http.client
+import json
+import os
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote, urljoin, urlsplit
+
+sys.dont_write_bytecode = True
+
+import feed  # noqa: E402
+
+DAYS = 3  # when OpenReady does not say
+TIMEOUT = 20
+DEADLINE = 45
+MOST = 5 * 1000 * 1000  # bytes of one page or feed
+ARTICLES = 30  # of one site
+UNDATED = 10  # of a feed that gives no dates
+
+BAD_ADDRESS = "網址不能用，要以 https:// 開頭。"
+GONE = "網址找不到或打不開，請確認網址。"
+ANSWERS = "網站回應錯誤（{}），晚一點會再試。"
+NO_CONNECTION = "連不上網站，請確認網址和網路。"
+MOVED = "網址轉到 {}，請改貼那個網址。"
+TOO_BIG = "網頁太大，讀不完。"
+NO_FEED = "這個網頁沒有提供訂閱網址（RSS 或 Atom）。"
+ELSEWHERE = "訂閱網址在另一個網站，請改貼：{}"
+NOT_A_FEED = "訂閱內容讀不懂，請確認網址。"
+NO_ACCOUNTS = "收不到網站設定，請重新加入。"
+UNKNOWN = "讀網站時出錯，晚一點會再試。"
+
+
+class Trouble(Exception):
+    """Its text goes to the user."""
+
+
+def place(url):
+    """(host, port) of an https address, or None."""
+    try:
+        parts = urlsplit(url)
+        if parts.scheme != "https" or not parts.hostname or "@" in parts.netloc:
+            return None
+        return parts.hostname, parts.port or 443
+    except ValueError:
+        return None
+
+
+class OnlyHost(urllib.request.HTTPRedirectHandler):
+    def __init__(self, allowed):
+        self.allowed = allowed
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        where = place(newurl)
+        if where != self.allowed:
+            raise Trouble(MOVED.format(clean(where[0], 100)) if where else NO_CONNECTION)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def make_opener(allowed):
+    return urllib.request.build_opener(OnlyHost(allowed))
+
+
+def fetch(url, opener_for=make_opener):
+    """(bytes, the address after redirects)"""
+    end = time.monotonic() + DEADLINE
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "OpenReady-plugin"})
+        data = bytearray()
+        with opener_for(place(url)).open(request, timeout=TIMEOUT) as answer:
+            final = answer.geturl()
+            while chunk := answer.read(65536):
+                data += chunk
+                if len(data) > MOST:
+                    raise Trouble(TOO_BIG)
+                if time.monotonic() > end:
+                    raise Trouble(NO_CONNECTION)
+        return bytes(data), final
+    except urllib.error.HTTPError as error:
+        raise Trouble(GONE if error.code in (401, 403, 404, 410) else ANSWERS.format(error.code)) from None
+    except (OSError, http.client.HTTPException, ValueError):  # URLError and TLS errors are OSError
+        raise Trouble(NO_CONNECTION) from None
+
+
+def read_site(url, opener_for=make_opener):
+    """(title, items, the address of the feed). A normal page leads to the feed that it offers."""
+    data, final = fetch(url, opener_for)
+    try:
+        return (*feed.parse_feed(data), final)
+    except feed.NotAFeed:
+        head = data[:2000].lstrip().lower()
+        if b"<html" not in head and not head.startswith(b"<!doctype html"):
+            raise Trouble(NOT_A_FEED) from None
+    offered = [urljoin(final, link) for link in feed.feed_links(data)]
+    offered = [link for link in offered if place(link)]
+    if not offered:
+        raise Trouble(NO_FEED)
+    same = [link for link in offered if place(link) == place(url)]
+    if not same:
+        raise Trouble(ELSEWHERE.format(clean(quote(offered[0], safe=":/?&=#%+,;@-._~"), 300)))
+    data, final = fetch(same[0], opener_for)
+    try:
+        return (*feed.parse_feed(data), final)
+    except feed.NotAFeed:
+        raise Trouble(NOT_A_FEED) from None
+
+
+def clean(text, most):
+    """Words of other people on one line, without the mark that divides the facts."""
+    kept = "".join(
+        " " if c.isspace() or unicodedata.category(c) == "Cc" else c
+        for c in text if unicodedata.category(c) != "Cf"
+    )
+    kept = " ".join(kept.replace("|", "/").split())
+    return kept if len(kept) <= most else kept[: most - 1].rstrip() + "…"
+
+
+def page_of(link, base):
+    """The link as one https word, or ""."""
+    if not link:
+        return ""
+    try:
+        link = urljoin(base, link)
+        if link.startswith("http://"):
+            link = "https://" + link[len("http://"):]
+        link = quote(link, safe=":/?&=#%+,;@!$'()*[]-._~")
+    except ValueError:
+        return ""
+    return link if place(link) and len(link) <= 2000 else ""
+
+
+def lines(title, items, base, since):
+    site = clean(title, 40) or clean(urlsplit(base).hostname or "", 40)
+    dated = sorted((i for i in items if i.when and i.when >= since), key=lambda i: i.when, reverse=True)
+    undated = [i for i in items if not i.when][:UNDATED]
+    found = []
+    for item in (dated + undated)[:ARTICLES]:
+        line = f"- {clean(item.title, 100) or '（沒有標題）'} | {site}"
+        if link := page_of(item.link, base):
+            line += f" | page: {link}"
+        found.append(line)
+    return found
+
+
+def accounts(text):
+    try:
+        found = json.loads(text)["accounts"]
+        if found and all(isinstance(one, dict) for one in found):
+            return found
+    except (ValueError, KeyError, TypeError):
+        pass
+    raise Trouble(NO_ACCOUNTS)
+
+
+def read_one(account, since, opener_for):
+    url = account.get("url")
+    if not isinstance(url, str) or not place(url.strip()):
+        raise Trouble(BAD_ADDRESS)
+    url = url.strip()
+    try:
+        title, items, base = read_site(url, opener_for)
+    except Trouble as trouble:
+        raise Trouble(f"{clean(place(url)[0], 60)}：{trouble}") from None
+    return lines(title, items, base, since)
+
+
+def run(text, now, days, opener_for=make_opener):
+    since = now - timedelta(days=days)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda one: read_one(one, since, opener_for), accounts(text)))
+    # The same article in two feeds of one site stands once.
+    return list(dict.fromkeys(line for found in results for line in found))
+
+
+def days_of(env):
+    try:
+        return min(30, max(1, int(env.get("OPENREADY_DAYS", DAYS))))
+    except ValueError:
+        return DAYS
+
+
+def main(stdin=None, out=None, err=None, now=None, env=os.environ, opener_for=make_opener):
+    out, err = out or sys.stdout, err or sys.stderr
+    try:
+        text = (stdin or sys.stdin).readline()
+        found = run(text, now or datetime.now(timezone.utc), days_of(env), opener_for)
+    except Trouble as trouble:
+        print(trouble, file=err)
+        return 1
+    except Exception:  # never a traceback for the user
+        print(UNKNOWN, file=err)
+        return 1
+    for line in found:
+        print(line, file=out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    sys.exit(main())
