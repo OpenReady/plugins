@@ -1,0 +1,354 @@
+{
+ "format": 1,
+ "groups": [
+  {
+   "id": "mail",
+   "name": {
+    "en": "Mail",
+    "zh-TW": "信箱"
+   }
+  },
+  {
+   "id": "calendar",
+   "name": {
+    "en": "Calendar",
+    "zh-TW": "行事曆"
+   }
+  },
+  {
+   "id": "other",
+   "name": {
+    "en": "Other",
+    "zh-TW": "其他"
+   }
+  }
+ ],
+ "made": "2027-01-01",
+ "plugins": [
+  {
+   "entries": [
+    {
+     "about": {
+      "en": "",
+      "zh-TW": ""
+     },
+     "fields": [
+      {
+       "hint": {
+        "en": "Paste it here",
+        "zh-TW": "貼在這裡"
+       },
+       "key": "url",
+       "kind": "url",
+       "label": {
+        "en": "Calendar address",
+        "zh-TW": "行事曆的網址"
+       },
+       "secret": true,
+       "where": [
+        {
+         "en": "On a computer, open Google Calendar. Click Settings.",
+         "zh-TW": "在電腦開啟 Google 日曆，按右上角的「設定」。"
+        },
+        {
+         "en": "Under \"Settings for my calendars\", click your calendar.",
+         "zh-TW": "左側「我的日曆的設定」下方，點選日曆名稱。"
+        },
+        {
+         "en": "Click \"Integrate calendar\".",
+         "zh-TW": "按「整合日曆」。"
+        },
+        {
+         "en": "Copy the \"Secret address in iCal format\".",
+         "zh-TW": "複製「非公開網址 (iCal 格式)」。"
+        }
+       ]
+      }
+     ],
+     "hosts": [
+      "calendar.google.com"
+     ],
+     "id": "google",
+     "lead": {
+      "en": "Today's events each morning, and a reminder before those on workday daytime.",
+      "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。"
+     },
+     "name": {
+      "en": "Google Calendar",
+      "zh-TW": "Google 日曆"
+     },
+     "reads": {
+      "en": "Event names, times and places, for your AI",
+      "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理"
+     }
+    },
+    {
+     "about": {
+      "en": "Needs a public calendar",
+      "zh-TW": "要開啟公開行事曆"
+     },
+     "fields": [
+      {
+       "hint": {
+        "en": "Paste it here",
+        "zh-TW": "貼在這裡"
+       },
+       "key": "url",
+       "kind": "url",
+       "label": {
+        "en": "Calendar address",
+        "zh-TW": "行事曆的網址"
+       },
+       "secret": true,
+       "where": [
+        {
+         "en": "On a computer, sign in at icloud.com/calendar.",
+         "zh-TW": "在電腦前往 icloud.com/calendar 並登入。"
+        },
+        {
+         "en": "Point at a calendar in the sidebar, click its share icon.",
+         "zh-TW": "指標停在側邊欄的行事曆上，按共享圖像。"
+        },
+        {
+         "en": "Turn on Public Calendar. Anyone with the link can see it.",
+         "zh-TW": "開啟「公開行事曆」。知道網址的人都看得到。"
+        },
+        {
+         "en": "Select Copy.",
+         "zh-TW": "按「複製」。"
+        }
+       ]
+      }
+     ],
+     "hosts": [
+      "@url"
+     ],
+     "id": "icloud",
+     "lead": {
+      "en": "Today's events each morning, and a reminder before those on workday daytime.",
+      "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。"
+     },
+     "name": {
+      "en": "iCloud Calendar",
+      "zh-TW": "iCloud 行事曆"
+     },
+     "reads": {
+      "en": "Event names, times and places, for your AI",
+      "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理"
+     }
+    },
+    {
+     "about": {
+      "en": "Work or personal Outlook",
+      "zh-TW": "公司或個人的 Outlook"
+     },
+     "fields": [
+      {
+       "hint": {
+        "en": "Paste it here",
+        "zh-TW": "貼在這裡"
+       },
+       "key": "url",
+       "kind": "url",
+       "label": {
+        "en": "Calendar address",
+        "zh-TW": "行事曆的網址"
+       },
+       "secret": true,
+       "where": [
+        {
+         "en": "In the calendar of Outlook on the web, open Settings.",
+         "zh-TW": "在 Outlook 網頁版的行事曆，按「設定」。"
+        },
+        {
+         "en": "Select \"Shared calendars\".",
+         "zh-TW": "選「共用行事曆」。"
+        },
+        {
+         "en": "Under \"Publish a calendar\", pick calendar and detail.",
+         "zh-TW": "在「發佈行事曆」選行事曆和詳細程度。"
+        },
+        {
+         "en": "Select Publish, then copy the ICS link.",
+         "zh-TW": "按「發佈」，複製 ICS 連結。"
+        }
+       ]
+      }
+     ],
+     "hosts": [
+      "outlook.live.com",
+      "outlook.office365.com"
+     ],
+     "id": "outlook",
+     "lead": {
+      "en": "Today's events each morning, and a reminder before those on workday daytime.",
+      "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。"
+     },
+     "name": {
+      "en": "Outlook Calendar",
+      "zh-TW": "Outlook 行事曆"
+     },
+     "reads": {
+      "en": "Event names, times and places, for your AI",
+      "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理"
+     }
+    },
+    {
+     "about": {
+      "en": "Any ICS address",
+      "zh-TW": "有 ICS 網址就可以"
+     },
+     "fields": [
+      {
+       "hint": {
+        "en": "Paste it here",
+        "zh-TW": "貼在這裡"
+       },
+       "key": "url",
+       "kind": "url",
+       "label": {
+        "en": "Calendar address",
+        "zh-TW": "行事曆的網址"
+       },
+       "secret": true,
+       "where": [
+        {
+         "en": "Find the ICS or iCal address in your calendar service.",
+         "zh-TW": "在行事曆服務找 ICS 或 iCal 網址。"
+        },
+        {
+         "en": "Copy the address.",
+         "zh-TW": "複製網址。"
+        }
+       ]
+      }
+     ],
+     "hosts": [
+      "@url"
+     ],
+     "id": "other",
+     "lead": {
+      "en": "Today's events each morning, and a reminder before those on workday daytime.",
+      "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。"
+     },
+     "name": {
+      "en": "Other calendar",
+      "zh-TW": "其他行事曆"
+     },
+     "reads": {
+      "en": "Event names, times and places, for your AI",
+      "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理"
+     }
+    }
+   ],
+   "files": [
+    {
+     "path": "openready/ics.py",
+     "runs": false,
+     "sha256": "770893582082ed7e1f64769f2873bb758e277911dd1fb62372bd12692fb35816",
+     "size": 21906
+    },
+    {
+     "path": "openready/source.toml",
+     "runs": false,
+     "sha256": "559eaf54e6067e97a99ce48f5a6672d4ee0849240e1fcd0e209e65a8dd5c0e66",
+     "size": 519
+    },
+    {
+     "path": "openready/today",
+     "runs": true,
+     "sha256": "8fe1bd4403f7dce5058010ac55990e5b85d94c3d0db8a60dad6a03aa7f2b8832",
+     "size": 7846
+    }
+   ],
+   "gone": {},
+   "group": "calendar",
+   "icon": "M5 6h14v14H5ZM5 10.5h14M9 3.5V7M15 3.5V7",
+   "method": "https://support.google.com/calendar/answer/37648",
+   "name": "calendar",
+   "needs": "1.0.0",
+   "sends": [],
+   "version": "1.0.0"
+  },
+  {
+   "entries": [
+    {
+     "about": {
+      "en": "Sites with RSS or Atom",
+      "zh-TW": "有 RSS 或 Atom 的網站"
+     },
+     "fields": [
+      {
+       "hint": {
+        "en": "Paste it here",
+        "zh-TW": "貼在這裡"
+       },
+       "key": "url",
+       "kind": "url",
+       "label": {
+        "en": "Site address",
+        "zh-TW": "網站的網址"
+       },
+       "secret": false,
+       "where": [
+        {
+         "en": "Open the site that you want to follow.",
+         "zh-TW": "打開想追蹤的網站。"
+        },
+        {
+         "en": "Copy its address, or its RSS feed address.",
+         "zh-TW": "複製它的網址，或 RSS 訂閱網址。"
+        }
+       ]
+      }
+     ],
+     "hosts": [
+      "@url"
+     ],
+     "id": "site",
+     "lead": {
+      "en": "Tells you when a site has a new article.",
+      "zh-TW": "網站有新文章時告訴你。"
+     },
+     "name": {
+      "en": "New articles on sites",
+      "zh-TW": "網站有新文章"
+     },
+     "reads": {
+      "en": "Article titles and links, for your AI",
+      "zh-TW": "文章的標題和連結，給你的 AI 整理"
+     }
+    }
+   ],
+   "files": [
+    {
+     "path": "openready/feed.py",
+     "runs": false,
+     "sha256": "a39cc196ca368285ae29b1b5356b451da3288e99c046d61ea561eca412618865",
+     "size": 4778
+    },
+    {
+     "path": "openready/source.toml",
+     "runs": false,
+     "sha256": "6ed7234ee17921f8bff920c23456aed5f8f3ed9235e0282bb7856f2c2d2a0e5d",
+     "size": 325
+    },
+    {
+     "path": "openready/today",
+     "runs": true,
+     "sha256": "29a623312891bd0f239484773a6093811898bfcd2c54283f0b33ba5bf3b81a2d",
+     "size": 7255
+    }
+   ],
+   "gone": {},
+   "group": "other",
+   "icon": "M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8M6 17.5a.5 .5 0 1 0 .1 0Z",
+   "method": "https://www.rssboard.org/rss-specification",
+   "name": "feeds",
+   "needs": "1.0.0",
+   "sends": [],
+   "version": "1.0.0"
+  }
+ ],
+ "serial": 1
+}
