@@ -56,3 +56,7 @@ python3 tools/index.py --check      # 只檢查 index.json 是不是最新
 `index.json` 不要手改。內容有變，`serial` 加 1。OpenReady 不接受比看過的小的 `serial`。
 
 收回插件時，保留資料夾，在 `plugin.json` 加 `"gone": {"zh-TW": "原因", "en": "reason"}`。
+
+## 授權
+
+[Apache-2.0](LICENSE)。
