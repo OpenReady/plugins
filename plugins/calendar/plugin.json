@@ -1,0 +1,223 @@
+{
+  "version": "1.0.0",
+  "method": "https://support.google.com/calendar/answer/37648",
+  "icon": "M5 6h14v14H5ZM5 10.5h14M9 3.5V7M15 3.5V7",
+  "group": "calendar",
+  "sends": [],
+  "needs": "1.0.0",
+  "entries": [
+    {
+      "id": "google",
+      "name": {
+        "zh-TW": "Google 日曆",
+        "en": "Google Calendar"
+      },
+      "about": {
+        "zh-TW": "",
+        "en": ""
+      },
+      "lead": {
+        "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。",
+        "en": "Today's events each morning, and a reminder before those on workday daytime."
+      },
+      "reads": {
+        "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理",
+        "en": "Event names, times and places, for your AI"
+      },
+      "hosts": [
+        "calendar.google.com"
+      ],
+      "fields": [
+        {
+          "key": "url",
+          "kind": "url",
+          "secret": true,
+          "label": {
+            "zh-TW": "行事曆的網址",
+            "en": "Calendar address"
+          },
+          "hint": {
+            "zh-TW": "貼在這裡",
+            "en": "Paste it here"
+          },
+          "where": [
+            {
+              "zh-TW": "在電腦開啟 Google 日曆，按右上角的「設定」。",
+              "en": "On a computer, open Google Calendar. Click Settings."
+            },
+            {
+              "zh-TW": "左側「我的日曆的設定」下方，點選日曆名稱。",
+              "en": "Under \"Settings for my calendars\", click your calendar."
+            },
+            {
+              "zh-TW": "按「整合日曆」。",
+              "en": "Click \"Integrate calendar\"."
+            },
+            {
+              "zh-TW": "複製「非公開網址 (iCal 格式)」。",
+              "en": "Copy the \"Secret address in iCal format\"."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "icloud",
+      "name": {
+        "zh-TW": "iCloud 行事曆",
+        "en": "iCloud Calendar"
+      },
+      "about": {
+        "zh-TW": "要開啟公開行事曆",
+        "en": "Needs a public calendar"
+      },
+      "lead": {
+        "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。",
+        "en": "Today's events each morning, and a reminder before those on workday daytime."
+      },
+      "reads": {
+        "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理",
+        "en": "Event names, times and places, for your AI"
+      },
+      "hosts": [
+        "@url"
+      ],
+      "fields": [
+        {
+          "key": "url",
+          "kind": "url",
+          "secret": true,
+          "label": {
+            "zh-TW": "行事曆的網址",
+            "en": "Calendar address"
+          },
+          "hint": {
+            "zh-TW": "貼在這裡",
+            "en": "Paste it here"
+          },
+          "where": [
+            {
+              "zh-TW": "在電腦前往 icloud.com/calendar 並登入。",
+              "en": "On a computer, sign in at icloud.com/calendar."
+            },
+            {
+              "zh-TW": "指標停在側邊欄的行事曆上，按共享圖像。",
+              "en": "Point at a calendar in the sidebar, click its share icon."
+            },
+            {
+              "zh-TW": "開啟「公開行事曆」。知道網址的人都看得到。",
+              "en": "Turn on Public Calendar. Anyone with the link can see it."
+            },
+            {
+              "zh-TW": "按「複製」。",
+              "en": "Select Copy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outlook",
+      "name": {
+        "zh-TW": "Outlook 行事曆",
+        "en": "Outlook Calendar"
+      },
+      "about": {
+        "zh-TW": "公司或個人的 Outlook",
+        "en": "Work or personal Outlook"
+      },
+      "lead": {
+        "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。",
+        "en": "Today's events each morning, and a reminder before those on workday daytime."
+      },
+      "reads": {
+        "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理",
+        "en": "Event names, times and places, for your AI"
+      },
+      "hosts": [
+        "outlook.live.com",
+        "outlook.office365.com"
+      ],
+      "fields": [
+        {
+          "key": "url",
+          "kind": "url",
+          "secret": true,
+          "label": {
+            "zh-TW": "行事曆的網址",
+            "en": "Calendar address"
+          },
+          "hint": {
+            "zh-TW": "貼在這裡",
+            "en": "Paste it here"
+          },
+          "where": [
+            {
+              "zh-TW": "在 Outlook 網頁版的行事曆，按「設定」。",
+              "en": "In the calendar of Outlook on the web, open Settings."
+            },
+            {
+              "zh-TW": "選「共用行事曆」。",
+              "en": "Select \"Shared calendars\"."
+            },
+            {
+              "zh-TW": "在「發佈行事曆」選行事曆和詳細程度。",
+              "en": "Under \"Publish a calendar\", pick calendar and detail."
+            },
+            {
+              "zh-TW": "按「發佈」，複製 ICS 連結。",
+              "en": "Select Publish, then copy the ICS link."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "name": {
+        "zh-TW": "其他行事曆",
+        "en": "Other calendar"
+      },
+      "about": {
+        "zh-TW": "有 ICS 網址就可以",
+        "en": "Any ICS address"
+      },
+      "lead": {
+        "zh-TW": "每天早上告訴你今天的行程；工作日白天的行程，開始前再提醒你。",
+        "en": "Today's events each morning, and a reminder before those on workday daytime."
+      },
+      "reads": {
+        "zh-TW": "行程的名稱、時間、地點，給你的 AI 整理",
+        "en": "Event names, times and places, for your AI"
+      },
+      "hosts": [
+        "@url"
+      ],
+      "fields": [
+        {
+          "key": "url",
+          "kind": "url",
+          "secret": true,
+          "label": {
+            "zh-TW": "行事曆的網址",
+            "en": "Calendar address"
+          },
+          "hint": {
+            "zh-TW": "貼在這裡",
+            "en": "Paste it here"
+          },
+          "where": [
+            {
+              "zh-TW": "在行事曆服務找 ICS 或 iCal 網址。",
+              "en": "Find the ICS or iCal address in your calendar service."
+            },
+            {
+              "zh-TW": "複製網址。",
+              "en": "Copy the address."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

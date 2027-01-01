@@ -1,0 +1,21 @@
+[sources.calendar]
+name = "行事曆"
+channel = "行事曆"
+kind = "facts"
+run = "today"
+
+[scenes."今天的行程"]
+at = "08:00"
+day = "any"
+source = "calendar"
+# The time is a group, so that two events with one title are two things.
+match = '\| (\d\d:\d\d–\d\d:\d\d|整天)(?: \||$)'
+tell = "{count} 個行程：{items}"
+
+[scenes."行程快開始"]
+every = 5
+source = "calendar"
+# Only the lines of events that start within 15 minutes have this.
+match = '\| soon: (\S+)'
+tell = "{items} 快開始了"
+urgent = true

@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Print the events of today, one line each. The addresses of the calendars come on stdin.
+
+An address is a secret: it is never printed, also not in an error.
+"""
+
+import http.client
+import json
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
+
+sys.dont_write_bytecode = True
+
+import ics  # noqa: E402
+
+SOON = timedelta(minutes=15)
+TIMEOUT = 20  # seconds for one step of the network
+DEADLINE = 45  # seconds for one calendar
+MOST = 10 * 1000 * 1000  # bytes of one calendar
+
+# entry: (its name, the hosts of its addresses; None: the host that the user names)
+ENTRIES = {
+    "google": ("Google 日曆", ("calendar.google.com",)),
+    "icloud": ("iCloud 行事曆", None),
+    "outlook": ("Outlook 行事曆", ("outlook.live.com", "outlook.office365.com")),
+    "other": ("其他行事曆", None),
+}
+
+BAD_ADDRESS = "網址不能用，要以 https:// 或 webcal:// 開頭。"
+WRONG_SITE = "這不是這種行事曆的網址，請確認貼的是哪一個。"
+GONE = "網址失效了，請到行事曆重新複製網址再貼一次。"
+ANSWERS = "行事曆網站回應錯誤（{}），晚一點會再試。"
+NO_CONNECTION = "連不上行事曆網站，請確認網路，晚一點會再試。"
+MOVED = "網址轉到別的網站，請重新複製網址。"
+TOO_BIG = "行事曆太大，讀不完。"
+NOT_A_CALENDAR = "拿到的不是行事曆，請確認貼的是 ICS 網址。"
+NO_ACCOUNTS = "收不到帳號設定，請重新加入行事曆。"
+UNKNOWN = "讀行事曆時出錯，晚一點會再試。"
+
+
+class Trouble(Exception):
+    """Its text goes to the user."""
+
+
+class OnlyHosts(urllib.request.HTTPRedirectHandler):
+    def __init__(self, allowed):
+        self.allowed = allowed
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if place(newurl) not in self.allowed:
+            raise Trouble(MOVED)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def make_opener(allowed):
+    return urllib.request.build_opener(OnlyHosts(allowed))
+
+
+def place(url):
+    """(host, port) of an https address, or None."""
+    try:
+        parts = urlsplit(url)
+        if parts.scheme != "https" or not parts.hostname or "@" in parts.netloc:
+            return None
+        return parts.hostname, parts.port or 443
+    except ValueError:
+        return None
+
+
+def fetch(url, hosts, opener_for=make_opener):
+    if not isinstance(url, str):
+        raise Trouble(BAD_ADDRESS)
+    url = url.strip()
+    if url.lower().startswith("webcal://"):
+        url = "https://" + url[len("webcal://"):]
+    where = place(url)
+    if not where:
+        raise Trouble(BAD_ADDRESS)
+    allowed = {(host, 443) for host in hosts} if hosts else {where}
+    if where not in allowed:
+        raise Trouble(WRONG_SITE)
+    end = time.monotonic() + DEADLINE
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "OpenReady-plugin", "Accept": "text/calendar"})
+        data = bytearray()
+        with opener_for(allowed).open(request, timeout=TIMEOUT) as answer:
+            while chunk := answer.read(65536):
+                data += chunk
+                if len(data) > MOST:
+                    raise Trouble(TOO_BIG)
+                if time.monotonic() > end:
+                    raise Trouble(NO_CONNECTION)
+        return bytes(data)
+    except urllib.error.HTTPError as error:
+        raise Trouble(GONE if error.code in (400, 401, 403, 404, 410) else ANSWERS.format(error.code)) from None
+    except (OSError, http.client.HTTPException, ValueError):  # URLError and TLS errors are OSError
+        raise Trouble(NO_CONNECTION) from None
+
+
+def clean(text, most):
+    """Words of other people on one line, without the mark that divides the facts."""
+    kept = "".join(
+        " " if c.isspace() or unicodedata.category(c) == "Cc" else c
+        for c in text if unicodedata.category(c) != "Cf"
+    )
+    kept = " ".join(kept.replace("|", "/").split())
+    return kept if len(kept) <= most else kept[: most - 1].rstrip() + "…"
+
+
+def local_time(moment, local):
+    return moment.astimezone(local)
+
+
+def lines(events, now, local=None):
+    """The lines for these events. now is a time with a zone, local is None for the zone of this computer."""
+    today = local_time(now, local).date()
+    found, seen = [], set()
+    for event in events:
+        soon = False
+        if event.all_day:
+            if not event.start <= today < event.end:
+                continue
+            when, order = "整天", (0, "")
+        else:
+            start, end = local_time(event.start, local), local_time(event.end, local)
+            soon = timedelta(0) <= event.start - now <= SOON
+            running = start.date() <= today and (event.end > now or event.start >= now)
+            if not running and not soon:
+                continue
+            begin = "00:00" if start.date() < today else start.strftime("%H:%M")
+            stop = "24:00" if end.date() > max(today, start.date()) else end.strftime("%H:%M")
+            when = "整天" if (begin, stop) == ("00:00", "24:00") else f"{begin}–{stop}"
+            order = (0, "") if when == "整天" else (1, event.start.isoformat())
+        title = clean(event.title, 80) or "（沒有標題）"
+        # The same event in two calendars stands once.
+        marks = [("title", title, event.start, event.end)]
+        if event.uid:
+            marks.append(("uid", event.uid, event.start))
+        if any(mark in seen for mark in marks):
+            seen.update(marks)
+            continue
+        seen.update(marks)
+        line = f"- {title} | {when}"
+        # A place must not look like the mark that only the program writes.
+        if where := clean(event.place, 40).replace("soon:", "soon："):
+            line += f" | {where}"
+        if soon:
+            line += f" | soon: {start.isoformat(timespec='minutes')}"
+        found.append((order, title, line))
+    return [line for _, _, line in sorted(found)]
+
+
+def accounts(text):
+    try:
+        found = json.loads(text)["accounts"]
+        if found and all(isinstance(one, dict) for one in found):
+            return found
+    except (ValueError, KeyError, TypeError):
+        pass
+    raise Trouble(NO_ACCOUNTS)
+
+
+def read_one(account, now, local, opener_for):
+    name, hosts = ENTRIES.get(str(account.get("entry")), ENTRIES["other"])
+    try:
+        data = fetch(account.get("url"), hosts, opener_for)
+        days = [local_time(moment, local).date() for moment in (now, now + SOON)]
+        return ics.events(data, *days, local=local)
+    except ics.NotACalendar:
+        raise Trouble(f"{name}：{NOT_A_CALENDAR}") from None
+    except Trouble as trouble:
+        raise Trouble(f"{name}：{trouble}") from None
+
+
+def run(text, now, local=None, opener_for=make_opener):
+    every = accounts(text)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda one: read_one(one, now, local, opener_for), every))
+    return lines([event for events in results for event in events], now, local)
+
+
+def main(stdin=None, out=None, err=None, now=None, local=None, opener_for=make_opener):
+    out, err = out or sys.stdout, err or sys.stderr
+    try:
+        text = (stdin or sys.stdin).readline()
+        found = run(text, now or datetime.now(timezone.utc), local, opener_for)
+    except Trouble as trouble:
+        print(trouble, file=err)
+        return 1
+    except Exception:  # a traceback could show an address
+        print(UNKNOWN, file=err)
+        return 1
+    for line in found:
+        print(line, file=out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    sys.exit(main())
