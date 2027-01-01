@@ -1,0 +1,5 @@
+[
+  {"id": "mail", "name": {"zh-TW": "信箱", "en": "Mail"}},
+  {"id": "calendar", "name": {"zh-TW": "行事曆", "en": "Calendar"}},
+  {"id": "other", "name": {"zh-TW": "其他", "en": "Other"}}
+]
